@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL;
+const allArticles = (await getCollection('woningverbetering'))
+  .filter((a) => !a.data.draft)
+  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
+
+const typeLabels: Record<string, string> = { vergelijking: 'Vergelijking', review: 'Review', gids: 'Gids', regionaal: 'Regionaal' };
+---
+
+<BaseLayout title="Alle Artikelen" description="Alle gidsen, vergelijkingen en tips over woningverbetering van WoningWijzer.nl.">
+  <section class="page-header"><div class="container"><h1>Alle artikelen</h1><p>Recent gepubliceerde gidsen, vergelijkingen en tips.</p></div></section>
+  <section class="articles"><div class="container"><div class="grid">
+    {allArticles.map((a) => (
+      <a href={`${base}woningverbetering/${a.id}/`} class="card">
+        <span class="badge badge-primary">{typeLabels[a.data.type] || a.data.type}</span>
+        <h2>{a.data.title}</h2>
+        <p>{a.data.description}</p>
+        <span class="meta">{a.data.publishDate.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+      </a>
+    ))}
+  </div></div></section>
+</BaseLayout>
+
+<style>
+  .page-header { padding: 3rem 0; background: var(--color-bg-alt); border-bottom: 1px solid var(--color-border); text-align: center; }
+  .page-header p { color: var(--color-text-light); margin-top: 0.5rem; }
+  .articles { padding: 3rem 0; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); color: var(--color-text); transition: all var(--transition-base); }
+  .card:hover { text-decoration: none; box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .card h2 { font-family: var(--font-sans); font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
+  .card p { color: var(--color-text-light); font-size: 0.875rem; line-height: 1.6; flex: 1; }
+  .meta { font-size: 0.75rem; color: var(--color-text-muted); }
+</style>
