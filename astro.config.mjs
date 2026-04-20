@@ -3,8 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://vergelijkslim.github.io',
-  base: '/woningwijzer',
+  site: 'https://woningwijzer.github.io',
   integrations: [sitemap()],
   build: {
     format: 'directory',
